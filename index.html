@@ -16,7 +16,9 @@ input,select,textarea{font-size:16px;min-height:44px}input,select{padding:10px}b
 #nfText{border:1px solid #dce2de;border-radius:10px;padding:10px;resize:vertical;min-height:66px}#nfFile{font-size:14px}#nfMessage:empty{display:none}
 @media(max-width:480px){.category-panel{padding:0 10px}.item-head{grid-template-columns:32px minmax(0,1fr) auto;gap:6px;padding:8px 0}.check-target{width:32px}.step button{width:44px;min-width:44px}.step span{min-width:22px}.actions button{min-height:38px}.toolbar select{padding-right:4px}.panel{border-radius:14px}}
 @media(max-width:360px){header{flex-wrap:nowrap}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item-head{grid-template-columns:28px minmax(0,1fr) auto;gap:5px}.check-target{width:28px}.item .step button{width:36px;min-width:36px}.item .step{gap:2px}.name{font-size:14px}.actions button{font-size:12px;min-width:45px;padding-right:5px}.inline-editor{padding:10px}.inline-editor .step button{width:32px;min-width:32px}.list-tools select{font-size:15px}}
-</style></head><body><main><header><div><small>COMPRAS DO MÊS</small><h1>Minha Feira</h1></div><input id="month" type="month" aria-label="Mês"></header><section class="hero"><small>Total da feira</small><div class="total" id="total">R$ 0,00</div><div class="stats"><span id="count"></span><span id="bought"></span></div></section><section class="panel"><h3 id="formTitle" style="margin:0 0 14px">Adicionar produto</h3><form id="form" class="fields"><div class="wide"><label for="name">Produto</label><input id="name" required placeholder="Ex.: Arroz"></div><div><label for="category">Categoria</label><select id="category"></select></div><div><label for="price">Preço unitário (R$)</label><input id="price" inputmode="decimal" required placeholder="0,00"></div><div><label for="unit">Unidade</label><select id="unit"><option>un</option><option>kg</option><option>g</option><option>L</option><option>pacote</option><option>caixa</option><option>maço</option></select></div><div><label for="qty">Quantidade</label><div class="step"><button type="button" id="minus">−</button><input id="qty" inputmode="decimal" type="number" min="0.001" step="any" value="1" required><button type="button" id="plus">+</button></div></div><div class="wide"><label for="quality">Qualidade (opcional)</label><select id="quality"><option value="">Não avaliada</option><option>Ruim</option><option>Regular</option><option>Boa</option><option>Excelente</option></select></div><button class="primary wide" id="save">+ Adicionar item</button></form></section><div class="list-tools"><input type="search" id="searchItems" placeholder="Buscar produto na lista" aria-label="Buscar produto na lista" autocomplete="off"><div class="toolbar"><select id="filter" aria-label="Filtrar categoria"></select><select id="status" aria-label="Filtrar situação"><option value="all">Todos os itens</option><option value="pending">Pendentes</option><option value="done">Comprados</option></select></div></div><p id="listNotice" class="list-notice" role="status" hidden></p><div id="list"></div><div class="toolbar"><button id="export">Exportar CSV</button><button id="backup">Backup JSON</button><button id="restore">Restaurar</button><input type="file" id="file" accept=".json" hidden></div><p class="foot">Dados salvos neste navegador. Faça backups para evitar perdas.</p></main><script>
+
+.merge-suggestions{grid-column:1/-1;background:#edf5ef;border:1px solid #c7dece;border-radius:12px;padding:10px;display:grid;gap:5px;min-width:0}.merge-suggestions>strong{font-size:13px;color:#24533a}.merge-candidate{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #dbe9de}.merge-info{min-width:0;flex:1;display:grid;gap:3px}.merge-name{font-weight:650;font-size:14px;overflow-wrap:anywhere}.merge-info small{font-size:12px;line-height:1.3}.merge-button{background:#206a48;color:#fff;font-weight:650;min-width:65px;font-size:14px;flex:none}.duplicate-summary{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#eff5ee;border:1px solid #d1e3d3;padding:9px 11px;border-radius:12px;margin:8px 0;color:#254b32;font-size:13px}.duplicate-summary button{font-weight:650;background:#206a48;color:#fff;white-space:nowrap;font-size:13px}
+</style></head><body><main><header><div><small>COMPRAS DO MÊS</small><h1>Minha Feira</h1></div><input id="month" type="month" aria-label="Mês"></header><section class="hero"><small>Total da feira</small><div class="total" id="total">R$ 0,00</div><div class="stats"><span id="count"></span><span id="bought"></span></div></section><section class="panel"><h3 id="formTitle" style="margin:0 0 14px">Adicionar produto</h3><form id="form" class="fields"><div class="wide"><label for="name">Produto</label><input id="name" required placeholder="Ex.: Arroz"></div><div id="addMerge" class="merge-suggestions" hidden></div><div><label for="category">Categoria</label><select id="category"></select></div><div><label for="price">Preço unitário (R$)</label><input id="price" inputmode="decimal" required placeholder="0,00"></div><div><label for="unit">Unidade</label><select id="unit"><option>un</option><option>kg</option><option>g</option><option>L</option><option>pacote</option><option>caixa</option><option>maço</option></select></div><div><label for="qty">Quantidade</label><div class="step"><button type="button" id="minus">−</button><input id="qty" inputmode="decimal" type="number" min="0.001" step="any" value="1" required><button type="button" id="plus">+</button></div></div><div class="wide"><label for="quality">Qualidade (opcional)</label><select id="quality"><option value="">Não avaliada</option><option>Ruim</option><option>Regular</option><option>Boa</option><option>Excelente</option></select></div><button class="primary wide" id="save">+ Adicionar item</button></form></section><div class="list-tools"><input type="search" id="searchItems" placeholder="Buscar produto na lista" aria-label="Buscar produto na lista" autocomplete="off"><div class="toolbar"><select id="filter" aria-label="Filtrar categoria"></select><select id="status" aria-label="Filtrar situação"><option value="all">Todos os itens</option><option value="pending">Pendentes</option><option value="done">Comprados</option></select></div></div><div id="duplicateSummary" class="duplicate-summary" hidden><span id="duplicateCount"></span><button type="button" id="mergeDuplicates">Juntar iguais</button></div><p id="listNotice" class="list-notice" role="status" hidden></p><div id="list"></div><div class="toolbar"><button id="export">Exportar CSV</button><button id="backup">Backup JSON</button><button id="restore">Restaurar</button><input type="file" id="file" accept=".json" hidden></div><p class="foot">Dados salvos neste navegador. Faça backups para evitar perdas.</p></main><script>
 const $=id=>document.getElementById(id),cats=['Hortifruti','Carnes e proteínas','Mercearia','Laticínios e frios','Padaria','Bebidas','Higiene pessoal','Limpeza','Congelados','Outros','Pendentes'];const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});let db={};try{db=JSON.parse(localStorage.getItem('minhaFeiraV1')||'{}')}catch{}const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');$('month').value=month;for(const c of cats){$('category').add(new Option(c,c));$('filter').add(new Option(c,c))}$('filter').add(new Option('Todas as categorias','all'),0);$('filter').value='all';const items=()=>db[$('month').value]??=[];function persist(){try{localStorage.setItem('minhaFeiraV1',JSON.stringify(db))}catch{alert('Não foi possível salvar. Exporte um backup.')}render()}function el(tag,txt,cls){let e=document.createElement(tag);e.textContent=txt??'';if(cls)e.className=cls;return e}function btn(txt,fn){let b=el('button',txt);b.onclick=fn;return b}function step(q,d,u){return Math.max(u==='kg'||u==='L'?0.1:1,Math.round((q+d*(u==='kg'||u==='L'?0.1:1))*1000)/1000)}
 const groups=new Map(), rowNodes=new Map();
 const editableKeys=['name','category','price','qty','unit','quality'];
@@ -24,6 +26,123 @@ let inlineEdit=null;
 const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const parsePrice=s=>{s=String(s).trim();return s?Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s):NaN};
 const rowKey=x=>$('month').value+'|'+x.id;
+
+/* Repetidos: identidade conservadora, preço médio ponderado e rastreabilidade. */
+const productNameKey=s=>normalized(s).trim().replace(/\s+/g,' ').replace(/(\d),(?=\d)/g,'$1.');
+const unitKey=s=>({und:'un',unidade:'un',pc:'un',lt:'l',litro:'l',pct:'pacote',pt:'pacote',cx:'caixa'})[normalized(s).trim()]||normalized(s).trim();
+const uniq=a=>[...new Set(a.filter(Boolean))];
+function codesOf(x){return uniq([...(Array.isArray(x.productCodes)?x.productCodes:[]),x.store&&x.code?String(x.store).replace(/\D/g,'')+'|'+String(x.code).trim():null])}
+function receiptKeysOf(x){return uniq([x.receiptKey,...(Array.isArray(x.receiptKeys)?x.receiptKeys:[])])}
+function sameProduct(a,b){
+ if(!a.name||!b.name||unitKey(a.unit)!==unitKey(b.unit))return false;
+ const ca=codesOf(a),cb=codesOf(b);
+ if(ca.some(x=>cb.includes(x)))return true;
+ // Codes from the same store that differ are not automatically treated as identical.
+ if(ca.some(x=>cb.some(y=>x.split('|')[0]===y.split('|')[0])))return false;
+ return productNameKey(a.name)===productNameKey(b.name);
+}
+const compatible=(a,b)=>sameProduct(a,b)&&!!a.done===!!b.done;
+function purchaseSources(x){
+ if(Array.isArray(x.purchaseSources)&&x.purchaseSources.length)return x.purchaseSources;
+ if(!receiptKeysOf(x).length&&!x.purchaseDate&&!x.code)return [];
+ const result={name:x.name,qty:x.qty,price:x.price,unit:x.unit};
+ for(const k of ['receiptKey','purchaseDate','store','code','lineTotal'])if(x[k]!=null&&x[k]!=='')result[k]=x[k];
+ return [result];
+}
+function combineProducts(target,extra,preferred={}){
+ const qty=Number((Number(target.qty)+Number(extra.qty)).toPrecision(14));
+ if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(target.price)||!Number.isFinite(extra.price))throw Error('Confira os valores.');
+ const total=target.qty*target.price+extra.qty*extra.price;
+ const sources=[...purchaseSources(target),...purchaseSources(extra)];
+ const keys=uniq([...receiptKeysOf(target),...receiptKeysOf(extra)]);
+ const dates=uniq([target.purchaseDate,extra.purchaseDate,...(target.purchaseDates||[]),...(extra.purchaseDates||[])]);
+ const codes=uniq([...codesOf(target),...codesOf(extra)]);
+ const avg=!!target.averagePrice||!!extra.averagePrice||Math.abs(target.price-extra.price)>1e-9;
+ const hadLines=Number.isFinite(target.lineTotal)&&Number.isFinite(extra.lineTotal),lineTotal=hadLines?target.lineTotal+extra.lineTotal:null;
+ const result={...target,qty,price:total/qty,averagePrice:avg,category:target.category==='Pendentes'&&extra.category!=='Pendentes'?extra.category:target.category,quality:target.quality||extra.quality||'',...preferred};
+ if(keys.length){result.receiptKey=target.receiptKey||keys[0];result.receiptKeys=keys}
+ if(dates.length){result.purchaseDate=target.purchaseDate||dates[0];result.purchaseDates=dates}
+ if(codes.length)result.productCodes=codes;
+ if(!result.store&&extra.store)result.store=extra.store;if(!result.code&&extra.code)result.code=extra.code;
+ if(sources.length)result.purchaseSources=sources;
+ if(hadLines)result.lineTotal=lineTotal;else if('lineTotal' in result)result.lineTotal=null;
+ return result;
+}
+function consolidateProducts(list,incoming=[]){
+ let merged=0;
+ for(const x of incoming){const match=list.find(y=>compatible(y,x));if(match){Object.assign(match,combineProducts(match,x));merged++;for(const y of [...list])if(y!==match&&compatible(match,y)){Object.assign(match,combineProducts(match,y));list.splice(list.indexOf(y),1);merged++}}else list.push(x)}
+ return merged;
+}
+function mergeTargets(d,exclude,all=items()){
+ if(!String(d.name||'').trim()||!d.unit)return [];
+ const n=productNameKey(d.name);return all.filter(x=>x.id!==exclude&&unitKey(x.unit)===unitKey(d.unit)).map(x=>({x,exact:sameProduct(d,x)})).filter(({x,exact})=>exact||(n.length>=4&&(productNameKey(x.name).includes(n)||n.includes(productNameKey(x.name)))&&!codesOf(d).some(c=>codesOf(x).some(k=>c.split('|')[0]===k.split('|')[0]&&c!==k)))).sort((a,b)=>Number(b.exact)-Number(a.exact)).slice(0,6);
+}
+function validateProduct(d){return !!d.name&&cats.includes(d.category)&&Number.isFinite(d.price)&&d.price>=0&&Number.isFinite(d.qty)&&d.qty>0}
+function mergeSuggestion(host,d,exclude,handler){
+ const matches=mergeTargets(d,exclude);
+ const signature=JSON.stringify([d.name,d.unit,d.done,d.price,d.qty,matches.map(m=>[m.x.id,m.x.name,m.x.qty,m.x.price,m.x.done,m.exact])]);
+ if(host._signature===signature)return;host._signature=signature;host.replaceChildren();host.hidden=!matches.length;
+ if(!matches.length)return;
+ host.append(el('strong','Produtos que já estão nesta lista'));if(host.id==='addMerge'&&!$('price').value.trim())host.append(el('small','Sem preço informado, será usado o preço do produto existente.'));
+ for(const {x,exact} of matches){
+  const line=el('div','','merge-candidate'),info=el('div','','merge-info');
+  info.append(el('span',x.name,'merge-name'),el('small',x.qty+' '+x.unit+' · '+money(x.price)+' / '+x.unit+' · '+(x.done?'Comprado':'Pendente')+(exact?'':' · Nome semelhante')));
+  const b=btn('Juntar',()=>handler(x.id,exact));b.type='button';b.className='merge-button';b.setAttribute('aria-label','Juntar com '+x.name);line.append(info,b);host.append(line);
+ }
+}
+function confirmMerge(a,b,exact,done){
+ if(!exact&&!confirm('Os nomes são semelhantes, mas não idênticos. Confirma que são o mesmo produto?'))return false;
+ if(!!a.done!==!!b.done&&!confirm('Os itens têm situações diferentes. Juntar e deixar toda a quantidade como '+(done?'comprada':'pendente')+'?'))return false;
+ return true;
+}
+function duplicateGroups(list){
+ const sets=[];
+ for(const x of list){const g=sets.find(a=>a.every(y=>compatible(y,x)));if(g)g.push(x);else sets.push([x])}
+ return sets.filter(g=>g.length>1);
+}
+function renderDuplicateSummary(){
+ const host=$('duplicateSummary'),groups=duplicateGroups(items()),count=groups.reduce((n,g)=>n+g.length-1,0);
+ host.hidden=!count;if(!count)return;
+ $('duplicateCount').textContent=count+' registro'+(count===1?' repetido':'s repetidos')+' neste mês';
+}
+$('mergeDuplicates').onclick=()=>{
+ const list=items(),groups=duplicateGroups(list);if(!groups.length)return;
+ if(inlineEdit&&!closeEditor())return;
+ if(!confirm('Juntar '+groups.length+' grupo(s) de produtos idênticos? As quantidades e o valor total serão preservados.'))return;
+ for(const g of groups){const target=g[0];for(const x of g.slice(1)){Object.assign(target,combineProducts(target,x));list.splice(list.indexOf(x),1)}}
+ persist();notice('Produtos repetidos agrupados.');
+};
+function addValues(){return {name:$('name').value.trim(),category:$('category').value,price:parsePrice($('price').value),qty:Number($('qty').value),unit:$('unit').value,quality:$('quality').value,done:false}}
+function refreshAddMerge(){
+ const d=addValues();
+ mergeSuggestion($('addMerge'),d,null,(id)=>{
+  const list=items(),x=list.find(v=>v.id===id),data=addValues();if(!x||unitKey(x.unit)!==unitKey(data.unit))return refreshAddMerge();
+  if(!$('price').value.trim())data.price=x.price;
+  if(!validateProduct(data))return alert('Confira nome, preço e quantidade.');
+  if(!confirmMerge(data,x,sameProduct(data,x),!!x.done))return;
+  Object.assign(x,combineProducts(x,data,{done:!!x.done}));reset();persist();notice('Quantidade adicionada ao produto existente.');
+ });
+}
+function effectiveDraft(state){
+ const current=(db[state.month]||[]).find(v=>v.id===state.id);if(!current)return null;
+ const values=editValues(state),out={...current};
+ for(const k of editableKeys)if(String(values[k]??'')!==String(state.initial[k]??''))out[k]=values[k];
+ // When the user deliberately changes the unit price, it is no longer a computed average.
+ if(String(values.price)!==String(state.initial.price))out.averagePrice=false;
+ return out;
+}
+function refreshEditMerge(state){
+ const d=effectiveDraft(state);if(!d||!state.merge)return;
+ mergeSuggestion(state.merge,d,state.id,(id)=>{
+  const list=db[state.month]||[],current=list.find(v=>v.id===state.id),other=list.find(v=>v.id===id),data=effectiveDraft(state);
+  if(!current||!other||!data||unitKey(data.unit)!==unitKey(other.unit))return refreshEditMerge(state);
+  if(!validateProduct(data)){state.error.textContent='Confira nome, preço e quantidade.';state.error.hidden=false;return}
+  if(!confirmMerge(data,other,sameProduct(data,other),!!data.done))return;
+  const a=anchor(),merged=combineProducts(data,other,{name:data.name,category:data.category==='Pendentes'&&other.category!=='Pendentes'?other.category:data.category,done:!!data.done});
+  Object.assign(current,merged);list.splice(list.indexOf(other),1);closeEditor(true);persist();keepAnchor(a);notice('Produtos agrupados em um único item.');
+ });
+}
+
 function notice(msg){$('listNotice').textContent=msg||'';$('listNotice').hidden=!msg}
 function anchor(preferred){
  const candidates=preferred?[preferred]:[...$('list').querySelectorAll('.item')].filter(n=>{const r=n.getBoundingClientRect();return r.bottom>16&&r.top<window.innerHeight-16});
@@ -55,7 +174,7 @@ function makeField(form,state,name,label,kind,options,wide=false){
  }else box.append(lab,input);
  state.fields[name]=input;input.addEventListener('input',()=>refreshPreview(state));form.append(box);
 }
-function refreshPreview(state){const d=editValues(state);state.subtotal.textContent=Number.isFinite(d.price)&&d.price>=0&&Number.isFinite(d.qty)&&d.qty>0?money(d.price*d.qty):'—';state.error.hidden=true}
+function refreshPreview(state){const d=editValues(state);state.subtotal.textContent=Number.isFinite(d.price)&&d.price>=0&&Number.isFinite(d.qty)&&d.qty>0?money(d.price*d.qty):'—';state.error.hidden=true;refreshEditMerge(state)}
 function openEditor(x,row){
  const a=anchor(row);
  if(inlineEdit?.key===rowKey(x)){if(!closeEditor())return;render();keepAnchor(a);return}
@@ -67,6 +186,7 @@ function openEditor(x,row){
  const fields=el('div','','fields');
  const unitOptions=[...new Set([...$('unit').options].map(o=>o.value).concat(x.unit||'un'))];
  makeField(fields,state,'name','Produto','text',null,true);
+ state.merge=el('div','','merge-suggestions');state.merge.hidden=true;fields.append(state.merge);
  makeField(fields,state,'category','Categoria','select',cats,true);
  makeField(fields,state,'price','Preço unitário (R$)','text');
  makeField(fields,state,'qty','Quantidade','number');
@@ -83,13 +203,13 @@ function openEditor(x,row){
    if(!d.name||!cats.includes(d.category)||!Number.isFinite(d.price)||d.price<0||!Number.isFinite(d.qty)||d.qty<=0){state.error.textContent='Confira o nome, preço e quantidade.';state.error.hidden=false;return}
    const current=(db[state.month]||[]).find(v=>v.id===state.id);
    if(!current){state.error.textContent='Este produto não está mais disponível. Cancele a edição.';state.error.hidden=false;return}
-   const a=anchor();for(const k of editableKeys)if(String(d[k]??'')!==String(state.initial[k]??''))current[k]=d[k];
+   const a=anchor();Object.assign(current,effectiveDraft(state));
    closeEditor(true);persist();keepAnchor(a);
  };
  inlineEdit=state;refreshPreview(state);render();keepAnchor(a);
 }
 function updateRow(row,x){
- const active=inlineEdit?.key===rowKey(x),signature=JSON.stringify([x.name,x.price,x.qty,x.unit,x.quality,x.done,active]);
+ const active=inlineEdit?.key===rowKey(x),signature=JSON.stringify([x.name,x.price,x.qty,x.unit,x.quality,x.done,x.averagePrice,active]);
  row.className='item'+(x.done?' done':'')+(active?' is-editing':'');
  row.dataset.itemId=x.id;
  if(row._signature!==signature){
@@ -97,7 +217,7 @@ function updateRow(row,x){
   const head=el('div','','item-head'),check=el('label','','check-target'),cb=el('input');cb.type='checkbox';cb.checked=!!x.done;cb.setAttribute('aria-label',(x.done?'Desmarcar ':'Marcar ')+x.name+' como comprado');
   cb.onchange=()=>{const current=items().find(v=>v.id===x.id);if(current){current.done=cb.checked;persist()}};
   check.append(cb);
-  const info=el('div','','item-info');info.append(el('div',x.name,'name'),el('span',money(x.price)+' / '+x.unit,'item-price'));if(x.quality)info.append(el('div','Qualidade: '+x.quality,'quality'));
+  const info=el('div','','item-info');info.append(el('div',x.name,'name'),el('span',money(x.price)+' / '+x.unit+(x.averagePrice?' · médio':''),'item-price'));if(x.quality)info.append(el('div','Qualidade: '+x.quality,'quality'));
   const ac=el('div','','actions'),editButton=btn(active?'Fechar':'Editar',()=>{const current=items().find(v=>v.id===x.id);if(current)openEditor(current,row)});editButton.className='edit-item';editButton.setAttribute('aria-expanded',String(active));
   const del=btn('Excluir',()=>{if(confirm('Excluir '+x.name+'?')){const a=items(),i=a.findIndex(v=>v.id===x.id);if(i<0)return;if(inlineEdit?.key===rowKey(x))closeEditor(true);a.splice(i,1);persist()}});del.className='delete-item';ac.append(editButton,del);info.append(ac);
   const right=el('div','','item-right'),st=el('div','','step');
@@ -126,8 +246,9 @@ function render(){
  for(const [k,row] of rowNodes)if(!usedRows.has(k)){row.remove();rowNodes.delete(k)}
  for(const [c,g] of groups)if(!usedGroups.has(c)){g.p.remove();groups.delete(c)}
  const empty=list.querySelector('.empty');if(!gi){if(!empty)list.append(el('div',query?'Nenhum produto encontrado.':'Nenhum item nesta lista.','empty'));else empty.textContent=query?'Nenhum produto encontrado.':'Nenhum item nesta lista.'}else empty?.remove();
+ refreshAddMerge();renderDuplicateSummary();if(inlineEdit)refreshEditMerge(inlineEdit);
  keepAnchor(scroll);
 }
-function reset(){ $('form').reset();$('qty').value=1; }
-$('form').onsubmit=e=>{e.preventDefault();let raw=$('price').value.trim();let price=Number(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw),qty=Number($('qty').value);if(!raw||!Number.isFinite(price)||price<0||!Number.isFinite(qty)||qty<=0||!$('name').value.trim()){alert('Confira nome, preço e quantidade.');return}let data={name:$('name').value.trim(),category:$('category').value,price,qty,unit:$('unit').value,quality:$('quality').value};items().push({...data,id:Date.now().toString(36)+Math.random().toString(36).slice(2),done:false});reset();persist()};$('minus').onclick=()=>$('qty').value=step(Number($('qty').value)||1,-1,$('unit').value);$('plus').onclick=()=>$('qty').value=step(Number($('qty').value)||0,1,$('unit').value);$('month').onchange=()=>{if(!$('month').value)$('month').value=month;closeEditor(true);notice('');reset();render()};$('filter').onchange=$('status').onchange=render;$('searchItems').oninput=render;function download(name,content,type){let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('export').onclick=()=>{let cell=s=>'"'+String(s).replace(/"/g,'""')+'"';let rows=[['Produto','Categoria','Preço','Quantidade','Unidade','Subtotal','Qualidade','Comprado'],...items().map(x=>[x.name,x.category,x.price.toFixed(2).replace('.',','),x.qty,x.unit,(x.qty*x.price).toFixed(2).replace('.',','),x.quality,x.done?'Sim':'Não'])];download('feira-'+$('month').value+'.csv','\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')};$('backup').onclick=()=>download('minha-feira-backup.json',JSON.stringify(db),'application/json');$('restore').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let d=JSON.parse(await $('file').files[0].text());if(!d||Array.isArray(d)||typeof d!=='object'||!Object.entries(d).every(([m,a])=>/^\d{4}-\d{2}$/.test(m)&&Array.isArray(a)&&a.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&cats.includes(x.category)&&Number.isFinite(x.price)&&x.price>=0&&Number.isFinite(x.qty)&&x.qty>0&&typeof x.unit==='string'&&typeof x.quality==='string'&&typeof x.done==='boolean')))throw Error();if(confirm('Substituir todos os registros pelo backup?')){closeEditor(true);db=d;reset();persist()}}catch{alert('Backup inválido.')}finally{$('file').value=''}};render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
-</script><script src="./invoice.js?v=3"></script><script src="./cloud.js?v=4"></script></body></html>
+function reset(){ $('form').reset();$('qty').value=1;refreshAddMerge(); }
+$('form').onsubmit=e=>{e.preventDefault();let raw=$('price').value.trim();let price=Number(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw),qty=Number($('qty').value);if(!raw||!Number.isFinite(price)||price<0||!Number.isFinite(qty)||qty<=0||!$('name').value.trim()){alert('Confira nome, preço e quantidade.');return}let data={name:$('name').value.trim(),category:$('category').value,price,qty,unit:$('unit').value,quality:$('quality').value};items().push({...data,id:Date.now().toString(36)+Math.random().toString(36).slice(2),done:false});reset();persist()};for(const k of ['name','price','qty','unit','category','quality'])$(k).addEventListener('input',refreshAddMerge);$('minus').onclick=()=>{$('qty').value=step(Number($('qty').value)||1,-1,$('unit').value);refreshAddMerge()};$('plus').onclick=()=>{$('qty').value=step(Number($('qty').value)||0,1,$('unit').value);refreshAddMerge()};$('month').onchange=()=>{if(!$('month').value)$('month').value=month;closeEditor(true);notice('');reset();render()};$('filter').onchange=$('status').onchange=render;$('searchItems').oninput=render;function download(name,content,type){let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('export').onclick=()=>{let cell=s=>'"'+String(s).replace(/"/g,'""')+'"';let rows=[['Produto','Categoria','Preço','Quantidade','Unidade','Subtotal','Qualidade','Comprado'],...items().map(x=>[x.name,x.category,x.price.toFixed(2).replace('.',','),x.qty,x.unit,(x.qty*x.price).toFixed(2).replace('.',','),x.quality,x.done?'Sim':'Não'])];download('feira-'+$('month').value+'.csv','\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')};$('backup').onclick=()=>download('minha-feira-backup.json',JSON.stringify(db),'application/json');$('restore').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let d=JSON.parse(await $('file').files[0].text());if(!d||Array.isArray(d)||typeof d!=='object'||!Object.entries(d).every(([m,a])=>/^\d{4}-\d{2}$/.test(m)&&Array.isArray(a)&&a.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&cats.includes(x.category)&&Number.isFinite(x.price)&&x.price>=0&&Number.isFinite(x.qty)&&x.qty>0&&typeof x.unit==='string'&&typeof x.quality==='string'&&typeof x.done==='boolean')))throw Error();if(confirm('Substituir todos os registros pelo backup?')){closeEditor(true);db=d;reset();persist()}}catch{alert('Backup inválido.')}finally{$('file').value=''}};render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
+</script><script src="./invoice.js?v=4"></script><script src="./cloud.js?v=4"></script></body></html>
